@@ -67,6 +67,7 @@ Route::middleware(['auth', 'active', 'tenant'])->group(function () {
     Route::middleware(['feature:publications', 'permission:publications.view'])->group(function () {
         Route::get('/publikasi', [PublicationController::class, 'index'])->name('publications.index');
         Route::get('/publikasi/tambah', [PublicationController::class, 'create'])->name('publications.create');
+        Route::get('/publikasi/unduhan', [PublicationController::class, 'downloads'])->name('publication-downloads.index');
         Route::get('/publikasi/{publication}/ubah', [PublicationController::class, 'edit'])->name('publications.edit');
     });
 

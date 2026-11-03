@@ -43,6 +43,7 @@ class PageSmokeTest extends TenantTestCase
             // Confirmed 2026-09-08: rekam.org now runs Publikasi too.
             'publikasi index' => ['publications.index', []],
             'publikasi tambah' => ['publications.create', []],
+            'publikasi unduhan' => ['publication-downloads.index', []],
             'kontak index' => ['contacts.index', []],
             'kontak detail' => ['contacts.show', ['message' => 1]],
             'kontak pengaturan' => ['contacts.settings', []],
@@ -64,6 +65,7 @@ class PageSmokeTest extends TenantTestCase
         return [
             'publikasi index' => ['publications.index', []],
             'publikasi tambah' => ['publications.create', []],
+            'publikasi unduhan' => ['publication-downloads.index', []],
             'milestone index' => ['milestones.index', []],
             'milestone tambah' => ['milestones.create', []],
         ];

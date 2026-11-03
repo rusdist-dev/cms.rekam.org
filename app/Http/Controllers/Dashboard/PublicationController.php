@@ -19,6 +19,18 @@ class PublicationController extends Controller
         ]);
     }
 
+    /** Who requested which publication through the compro download form. */
+    public function downloads(): View
+    {
+        return view('publications.downloads', [
+            'title' => 'Unduhan Publikasi',
+            'breadcrumbs' => [
+                ['label' => 'Publikasi', 'url' => route('publications.index')],
+                ['label' => 'Unduhan'],
+            ],
+        ]);
+    }
+
     public function create(): View
     {
         return $this->form(null);

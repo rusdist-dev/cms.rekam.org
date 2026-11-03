@@ -48,13 +48,23 @@
     @endfeature
 </x-sidebar.group>
 
-@feature('contacts')
-    @can('contacts.view')
-        <x-sidebar.group name="interaksi" label="Interaksi">
+@php
+    $tenantFeatures = app(\App\Services\TenantManager::class);
+    $showContacts = $tenantFeatures->hasFeature('contacts') && auth()->user()?->can('contacts.view');
+    $showDownloads = $tenantFeatures->hasFeature('publications') && auth()->user()?->can('publications.view');
+@endphp
+
+@if ($showContacts || $showDownloads)
+    <x-sidebar.group name="interaksi" label="Interaksi">
+        @if ($showContacts)
             <x-sidebar.item route="contacts.index" icon="inbox" label="Kotak Masuk" :badge="$unreadMessages ?: null" />
-        </x-sidebar.group>
-    @endcan
-@endfeature
+        @endif
+
+        @if ($showDownloads)
+            <x-sidebar.item route="publication-downloads.index" icon="arrow-down-tray" label="Unduhan Publikasi" />
+        @endif
+    </x-sidebar.group>
+@endif
 
 @canany(['settings.view', 'tenants.view', 'users.view', 'roles.view', 'activity.view'])
     <x-sidebar.group name="sistem" label="Sistem">

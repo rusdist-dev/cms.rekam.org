@@ -9,6 +9,7 @@ use App\Http\Controllers\DashApi\NewsApiController;
 use App\Http\Controllers\DashApi\NewsCategoryApiController;
 use App\Http\Controllers\DashApi\PartnerApiController;
 use App\Http\Controllers\DashApi\PublicationApiController;
+use App\Http\Controllers\DashApi\PublicationDownloadApiController;
 use App\Http\Controllers\DashApi\RoleApiController;
 use App\Http\Controllers\DashApi\SiteIdentityApiController;
 use App\Http\Controllers\DashApi\SiteSeoApiController;
@@ -157,6 +158,11 @@ Route::middleware(['web', 'auth', 'active', 'tenant'])
 
         Route::middleware(['feature:publications', 'permission:publications.view'])->group(function () {
             Route::get('publications', [PublicationApiController::class, 'index'])->name('publications.index');
+            Route::get('publications/downloads', [PublicationDownloadApiController::class, 'index'])->name('publications.downloads.index');
+            Route::delete('publications/downloads/{download}', [PublicationDownloadApiController::class, 'destroy'])
+                ->whereNumber('download')
+                ->middleware('permission:publications.delete')
+                ->name('publications.downloads.destroy');
             Route::get('publications/{publication}', [PublicationApiController::class, 'show'])->whereNumber('publication')->name('publications.show');
             Route::post('publications', [PublicationApiController::class, 'store'])->name('publications.store');
             Route::post('publications/{publication}', [PublicationApiController::class, 'update'])->whereNumber('publication')->name('publications.update');

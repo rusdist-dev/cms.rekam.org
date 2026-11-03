@@ -15,6 +15,9 @@
 
         <x-page-header title="Publikasi" subtitle="Kelola laporan, panduan, dan dokumen unduhan.">
             <x-slot:actions>
+                <x-button :href="route('publication-downloads.index')" variant="secondary" icon="arrow-down-tray">
+                    Unduhan
+                </x-button>
                 <x-button :href="route('publications.create')" icon="plus">Tambah Publikasi</x-button>
             </x-slot:actions>
         </x-page-header>
