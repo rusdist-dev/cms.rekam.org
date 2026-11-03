@@ -8,6 +8,7 @@ use App\Http\Controllers\PublicApi\NewsController;
 use App\Http\Controllers\PublicApi\PartnerController;
 use App\Http\Controllers\PublicApi\ProgramController;
 use App\Http\Controllers\PublicApi\PublicationController;
+use App\Http\Controllers\PublicApi\PublicationDownloadController;
 use App\Http\Controllers\PublicApi\SettingsController;
 use App\Http\Controllers\PublicApi\TeamController;
 use App\Http\Controllers\PublicApi\UnitController;
@@ -20,7 +21,7 @@ use Illuminate\Support\Facades\Route;
 |
 | Consumed by the separate compro (company-profile) websites — no session,
 | authenticated instead by the `X-Api-Key` header (ResolvePublicTenant).
-| Read-only except POST contact. CORS is restricted to the compro domains
+| Read-only except POST contact and POST publications/download. CORS is restricted to the compro domains
 | (config/cors.php), never '*' (plan.md Fase 6).
 |
 */
@@ -75,5 +76,11 @@ Route::middleware(['resolve.public.tenant', 'public.locale', \Illuminate\Routing
         // and no cache — this is a write, not a cacheable read.
         Route::middleware(['throttle:public-contact', 'feature:contacts'])->group(function () {
             Route::post('contact', [ContactController::class, 'store'])->name('contact.store');
+        });
+
+        // Records who downloads a publication and emails them its file link.
+        // Same reasoning as contact: its own limiter, never cached.
+        Route::middleware(['throttle:public-download', 'feature:publications'])->group(function () {
+            Route::post('publications/download', [PublicationDownloadController::class, 'store'])->name('publications.download');
         });
     });

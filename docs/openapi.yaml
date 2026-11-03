@@ -255,6 +255,50 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/ModuleOff' }
 
+  /publications/download:
+    post:
+      tags: [Publications]
+      summary: Record a publication download and email its file link to the visitor
+      description: >
+        Every successful call stores one row and emails the publication's file
+        link (from the CMS, never from the caller) to `email`. A publication
+        without a file is rejected with 422. `website` is a honeypot with the
+        same contract as POST /contact. Rate limited per IP (per minute and per
+        hour) and per recipient email (per day, across IPs).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicationDownloadRequest'
+            example:
+              publication_id: 12
+              email: rina@example.com
+              name: Rina Hartati
+              description: Untuk bahan penelitian.
+              website: ''
+      responses:
+        '201':
+          description: Recorded and emailed (also returned when the honeypot silently discarded the request).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: { type: string, example: Tautan unduhan telah dikirim ke email Anda. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/ModuleOff' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '503':
+          description: The request was recorded but the email could not be sent; the visitor should retry.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: { type: string, example: Email tautan unduhan gagal dikirim. Silakan coba lagi nanti. }
+
   /partners:
     get:
       tags: [Partners]
@@ -339,6 +383,15 @@ paths:
         form). A filled honeypot still returns 201 but silently writes nothing,
         so a bot is never told it was caught. `status`/`ip` are always set by
         the server and cannot be supplied by the caller.
+
+
+        Anti-spam: rate limited per IP (per minute and per hour) and per
+        sender email (per day, across IPs). An identical message from the same
+        email within 24 hours also returns 201 and is discarded. Validation
+        rejects links or `<`/`>` in `name`/`address`, links or line breaks in
+        `subject`, HTML tags in `message`, more than 2 links in `message`, and
+        `phone` values other than digits, spaces and `+ ( ) - .`. Each saved
+        message is emailed to the addresses in `CONTACT_NOTIFY_EMAILS`.
       requestBody:
         required: true
         content:
@@ -1755,16 +1808,29 @@ components:
             address: { type: string, nullable: true }
             map_embed: { type: string, nullable: true }
 
+    PublicationDownloadRequest:
+      type: object
+      required: [publication_id, email, name]
+      properties:
+        publication_id: { type: integer, description: '`id` from GET /publications.' }
+        email: { type: string, format: email, maxLength: 255 }
+        name: { type: string, minLength: 2, maxLength: 100 }
+        description: { type: string, maxLength: 2000, nullable: true }
+        website:
+          type: string
+          description: Honeypot — must be omitted or empty.
+          default: ''
+
     ContactRequest:
       type: object
       required: [name, email, message]
       properties:
-        name: { type: string, maxLength: 255 }
+        name: { type: string, minLength: 2, maxLength: 100 }
         email: { type: string, format: email, maxLength: 255 }
-        phone: { type: string, maxLength: 32, nullable: true }
-        subject: { type: string, maxLength: 255, nullable: true }
-        message: { type: string, maxLength: 5000 }
-        address: { type: string, maxLength: 2000, nullable: true }
+        phone: { type: string, maxLength: 32, nullable: true, pattern: '^[0-9+()\-.\s]{6,32}$' }
+        subject: { type: string, maxLength: 150, nullable: true }
+        message: { type: string, minLength: 10, maxLength: 5000 }
+        address: { type: string, maxLength: 500, nullable: true }
         is_private: { type: boolean, nullable: true, default: false }
         website:
           type: string

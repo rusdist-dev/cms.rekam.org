@@ -40,7 +40,8 @@
                                 </x-form.field>
 
                                 <x-form.field name="body.{{ $locale }}" label="Isi Berita" :required="$locale === 'id'" alpine>
-                                    <x-form.editor :id="'body.'.$locale" model="form.body.{{ $locale }}" />
+                                    <x-form.editor :id="'body.'.$locale" model="form.body.{{ $locale }}"
+                                                   :upload-url="route('dash-api.news.images.store')" />
                                 </x-form.field>
                             </x-form.lang-panel>
                         @endforeach

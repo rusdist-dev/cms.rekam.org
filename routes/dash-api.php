@@ -105,6 +105,8 @@ Route::middleware(['web', 'auth', 'active', 'tenant'])
         Route::middleware(['feature:news', 'permission:news.view'])->group(function () {
             Route::get('news', [NewsApiController::class, 'index'])->name('news.index');
             Route::post('news/bulk', [NewsApiController::class, 'bulk'])->name('news.bulk');
+            // Images inserted into the body from the editor toolbar.
+            Route::post('news/images', [NewsApiController::class, 'uploadImage'])->name('news.images.store');
             Route::get('news/{news}', [NewsApiController::class, 'show'])->whereNumber('news')->name('news.show');
             Route::post('news', [NewsApiController::class, 'store'])->name('news.store');
             // POST rather than PUT: a cover upload is multipart, and PHP does

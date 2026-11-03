@@ -7,8 +7,10 @@ use App\Http\Controllers\DashApi\Concerns\PaginatesJson;
 use App\Http\Requests\News\BulkNewsRequest;
 use App\Http\Requests\News\StoreNewsRequest;
 use App\Http\Requests\News\UpdateNewsRequest;
+use App\Http\Requests\News\UploadNewsImageRequest;
 use App\Http\Resources\Dash\NewsResource;
 use App\Models\News;
+use App\Services\MediaService;
 use App\Services\NewsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -113,6 +115,17 @@ class NewsApiController extends Controller
         $this->service->forceDelete($model);
 
         return response()->json(null, 204);
+    }
+
+    /**
+     * Stores an image for the body editor and returns its public URL, which
+     * the editor writes straight into the HTML as an <img>.
+     */
+    public function uploadImage(UploadNewsImageRequest $request, MediaService $media): JsonResponse
+    {
+        $path = $media->storeImage($request->file('image'), 'news-body');
+
+        return response()->json(['data' => ['url' => $media->url($path)]], 201);
     }
 
     /** Publish, draft or delete the rows selected on the index. */

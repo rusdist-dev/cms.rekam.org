@@ -4,6 +4,8 @@ namespace Tests\Feature\Content;
 
 use App\Models\News;
 use App\Models\NewsCategory;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TenantTestCase;
 
 class NewsCrudTest extends TenantTestCase
@@ -260,6 +262,41 @@ class NewsCrudTest extends TenantTestCase
 
         $this->assertSame(0, News::count());
         $this->assertSame(0, $this->getJson(route('dash-api.news.index'))->json('meta.total'));
+    }
+
+    public function test_an_editor_image_is_uploaded_into_the_tenant_folder(): void
+    {
+        Storage::fake('public');
+
+        $response = $this->postJson(route('dash-api.news.images.store'), [
+            'image' => UploadedFile::fake()->image('foto.jpg', 800, 600),
+        ]);
+
+        $response->assertCreated();
+        $url = $response->json('data.url');
+        $this->assertStringContainsString('/media/rekam/news-body/', $url);
+
+        $path = substr($url, strpos($url, 'media/rekam/'));
+        Storage::disk('public')->assertExists($path);
+    }
+
+    public function test_an_editor_image_must_be_an_image(): void
+    {
+        Storage::fake('public');
+
+        $this->postJson(route('dash-api.news.images.store'), [
+            'image' => UploadedFile::fake()->create('skrip.php', 10, 'text/x-php'),
+        ])->assertStatus(422)->assertJsonValidationErrors(['image']);
+    }
+
+    public function test_a_viewer_cannot_upload_an_editor_image(): void
+    {
+        Storage::fake('public');
+        $this->actingAsUserWith('viewer');
+
+        $this->postJson(route('dash-api.news.images.store'), [
+            'image' => UploadedFile::fake()->image('foto.jpg'),
+        ])->assertForbidden();
     }
 
     public function test_a_category_in_use_cannot_be_deleted(): void

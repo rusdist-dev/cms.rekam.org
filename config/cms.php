@@ -139,6 +139,49 @@ return [
         'cache_ttl' => 300,
         'rate_limit' => 300,
         'contact_rate_limit' => 5,
+
+        // POST contact is the only public write, so it is fenced from several
+        // directions at once (see ContactController): per-minute and per-hour
+        // per IP, per day per sender address, plus content rules in
+        // StorePublicContactRequest.
+        'contact' => [
+            'hourly_limit' => 20,
+            'daily_limit_per_email' => 5,
+            // A resubmitted identical message (same sender + text) inside this
+            // window is accepted-but-discarded, like the honeypot.
+            'duplicate_window_minutes' => 1440,
+            // More links than this in the message body is treated as spam.
+            'max_links' => 2,
+            // MX lookup on the sender domain. Off by default: it needs outbound
+            // DNS, which test and some staging hosts do not have.
+            'email_dns_check' => (bool) env('CONTACT_EMAIL_DNS_CHECK', false),
+
+            // Notification email to the developers for every accepted message.
+            // CONTACT_NOTIFY_EMAILS is comma-separated; invalid entries are
+            // dropped and an empty list turns the notification off.
+            'notify' => [
+                'recipients' => array_values(array_filter(
+                    array_map('trim', explode(',', (string) env('CONTACT_NOTIFY_EMAILS', ''))),
+                    fn ($email) => filter_var($email, FILTER_VALIDATE_EMAIL) !== false,
+                )),
+                // Ceiling on notification emails per tenant per hour, so a
+                // spam wave that slips past every other rule still cannot
+                // flood the inbox. Messages over the cap are still saved.
+                'max_per_hour' => (int) env('CONTACT_NOTIFY_MAX_PER_HOUR', 30),
+            ],
+        ],
+
+        // POST publication download: a visitor leaves their details and the
+        // publication's file link is emailed to them. The link always comes
+        // from our own database, but the recipient is any address the caller
+        // types — these limits bound how much mail one IP or one address can
+        // trigger.
+        'download' => [
+            'rate_limit' => 5,
+            'hourly_limit' => 20,
+            'daily_limit_per_email' => 10,
+        ],
+
         'allowed_origins' => [
             'https://rekam.org',
             'https://www.rekam.org',

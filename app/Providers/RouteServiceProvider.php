@@ -38,8 +38,34 @@ class RouteServiceProvider extends ServiceProvider
         // POST contact is the only public write in the system and the one
         // spam/abuse actually targets, so it gets its own, much stricter limit
         // (plan.md Fase 6: "throttle + honeypot").
+        //
+        // Three windows, each with its own key prefix so the counters never
+        // share a bucket: a burst from one IP, a slow drip from one IP, and
+        // one sender address rotated across many IPs.
         RateLimiter::for('public-contact', function (Request $request) {
-            return Limit::perMinute(config('cms.public_api.contact_rate_limit'))->by($request->ip());
+            $email = strtolower(trim((string) $request->input('email')));
+
+            return [
+                Limit::perMinute(config('cms.public_api.contact_rate_limit'))->by('minute:'.$request->ip()),
+                Limit::perHour(config('cms.public_api.contact.hourly_limit'))->by('hour:'.$request->ip()),
+                Limit::perDay(config('cms.public_api.contact.daily_limit_per_email'))
+                    ->by('email:'.($email !== '' ? $email : $request->ip())),
+            ];
+        });
+
+        // POST publications/download emails a link to whatever address the
+        // caller types, so it is limited the same three ways as contact —
+        // the per-address window is what stops it being used to mail-bomb
+        // someone else's inbox.
+        RateLimiter::for('public-download', function (Request $request) {
+            $email = strtolower(trim((string) $request->input('email')));
+
+            return [
+                Limit::perMinute(config('cms.public_api.download.rate_limit'))->by('minute:'.$request->ip()),
+                Limit::perHour(config('cms.public_api.download.hourly_limit'))->by('hour:'.$request->ip()),
+                Limit::perDay(config('cms.public_api.download.daily_limit_per_email'))
+                    ->by('email:'.($email !== '' ? $email : $request->ip())),
+            ];
         });
 
         // The external-datasource API (routes/ext-api.php). Its own, lower
