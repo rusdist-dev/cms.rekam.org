@@ -46,6 +46,17 @@ class ContactPublicApiTest extends TenantTestCase
         $this->assertNotNull($message->ip);
     }
 
+    public function test_a_plain_form_post_gets_json_errors_not_a_redirect(): void
+    {
+        // No `Accept: application/json` — like a compro form posting directly.
+        $this->withHeaders(['X-Api-Key' => $this->key])
+            ->post('/api/v1/contact', $this->payload(['message' => 'pendek']))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('message');
+
+        $this->assertSame(0, ContactMessage::count());
+    }
+
     public function test_the_caller_cannot_set_status_or_ip(): void
     {
         $this->postPublic($this->payload(['status' => 'archived', 'ip' => '1.2.3.4']))->assertCreated();

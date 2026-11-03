@@ -27,4 +27,15 @@ class Handler extends ExceptionHandler
             //
         });
     }
+
+    /**
+     * The public/ext APIs have no session and are called by the compro sites,
+     * which don't always send `Accept: application/json`. Without this, a
+     * failed validation on POST /api/v1/contact becomes a redirect back to
+     * the Referer (or `/` → the CMS login page) instead of a 422.
+     */
+    protected function shouldReturnJson($request, Throwable $e)
+    {
+        return $request->is('api/*') || parent::shouldReturnJson($request, $e);
+    }
 }
