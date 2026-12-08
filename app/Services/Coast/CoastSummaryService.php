@@ -237,6 +237,7 @@ class CoastSummaryService
         $values = array_merge(
             $this->totals($this->scoped('coast_ecosystem', 'e', $desaKode), $this->ecosystemMetrics(), $recent, $previous),
             $this->totals($this->scoped('coast_blue_carbons', 'b', $desaKode), $this->blueCarbonMetrics(), $recent, $previous),
+            ['luas_area_konservasi' => $this->conservationArea($desaKode, $recent, $previous)],
             $this->totals($this->scoped('coast_ekonomi', 'e', $desaKode), $this->economyMetrics(), $recent, $previous),
             $this->totals($this->scoped('coast_kelompok', 'k', $desaKode), $this->communityMetrics(), $recent, $previous),
         );
@@ -472,11 +473,34 @@ class CoastSummaryService
         return $metrics;
     }
 
+    /**
+     * Protected-area size, read from the area itself (`kawasan_konservasi`)
+     * rather than from the per-form column on `coast_blue_carbons`, which
+     * enumerators often leave at 0 even when a form names an area.
+     *
+     * An area's size belongs to the area, so each one is counted once per year
+     * however many forms point at it — summing per form would repeat it for
+     * every survey of the same village.
+     *
+     * @return array{baru: float, lama: float}
+     */
+    private function conservationArea(?string $desaKode, int $recent, int $previous): array
+    {
+        $area = fn (int $year): float => (float) $this->scoped('coast_blue_carbons', 'b', $desaKode)
+            ->join('kawasan_konservasi as k', 'k.id', '=', 'b.kawasan_konservasi_id')
+            ->where('i.tanggal_pendataan', '>=', $this->yearStart($year))
+            ->where('i.tanggal_pendataan', '<', $this->yearStart($year + 1))
+            ->distinct()
+            ->get(['k.id', 'k.luas_area_dikonservasi'])
+            ->sum('luas_area_dikonservasi');
+
+        return ['baru' => $area($recent), 'lama' => $area($previous)];
+    }
+
     /** @return array<string, array{0: string, 1: array}> */
     private function blueCarbonMetrics(): array
     {
         return [
-            'luas_area_konservasi' => ['b.luas_area_dikonservasi', []],
             'luas_area_direhabilitasi' => ['b.luas_area_direhabilitasi', []],
             'nilai_stok_karbon' => ['b.nilai_stok_karbon', []],
         ];

@@ -139,7 +139,7 @@ class CoastApiTest extends TenantTestCase
 
         $this->assertMetric($data, 'luas_ekosistem_mangrove', baru: 10.0, lama: 4.0);
         $this->assertMetric($data, 'luas_ekosistem_lamun', baru: 2.5, lama: 0.0);
-        $this->assertMetric($data, 'luas_area_konservasi', baru: 7.0, lama: 0.0);
+        $this->assertMetric($data, 'luas_area_konservasi', baru: 244.88, lama: 1730.58);
         $this->assertMetric($data, 'nilai_stok_karbon', baru: 120.0, lama: 80.0);
 
         // Megagrams of carbon, not rupiah — the upstream column is called
@@ -386,7 +386,7 @@ class CoastApiTest extends TenantTestCase
         $this->assertMetric($data, 'luas_ekosistem_mangrove', baru: 15.0, lama: 4.0);
         $this->assertMetric($data, 'nilai_valuasi', baru: 1100.0, lama: 300.0);
         $this->assertMetric($data, 'nilai_pendapatan', baru: 83.0, lama: 0.0);
-        $this->assertMetric($data, 'luas_area_konservasi', baru: 10.0, lama: 0.0);
+        $this->assertMetric($data, 'luas_area_konservasi', baru: 244.88, lama: 1730.58);
         $this->assertMetric($data, 'luas_area_direhabilitasi', baru: 2.0, lama: 0.0);
         $this->assertMetric($data, 'dampak_ekonomi_produksi', baru: 175.0, lama: 0.0);
         $this->assertMetric($data, 'dampak_ekonomi_unit_terjual', baru: 2070.0, lama: 0.0);
@@ -552,7 +552,7 @@ class CoastApiTest extends TenantTestCase
 
         $db->statement('create table identitas_coast (id integer primary key, form_id text, tanggal_pendataan text, provinsi text, provinsi_kode text, kabupaten_kota text, kabupaten_kode text, kecamatan text, kecamatan_kode text, desa text, desa_kode text, status text, deleted_at text)');
         $db->statement('create table coast_ecosystem (id integer primary key, form_id text, ekosistem text, luasan_ekosistem real, nilai_ekonomi real)');
-        $db->statement('create table coast_blue_carbons (id integer primary key, form_id text, luas_area_dikonservasi real, luas_area_direhabilitasi real, nilai_stok_karbon real)');
+        $db->statement('create table coast_blue_carbons (id integer primary key, form_id text, kawasan_konservasi_id integer, luas_area_dikonservasi real, luas_area_direhabilitasi real, nilai_stok_karbon real)');
         $db->statement('create table coast_ekonomi (id integer primary key, form_id text, jenis_kegiatan text, komoditas text, produksi real, jumlah_bibit_terjual integer, jumlah_kunjungan integer, economic_value_nett real)');
         $db->statement('create table coast_kelompok (id integer primary key, form_id text, jumlah_orang_dilatih integer, pria_orang_dilatih integer, wanita_orang_dilatih integer, remaja_orang_dilatih integer, lansia_orang_dilatih integer, disabilitas_orang_dilatih integer, jumlah_orang_terlibat integer, pria_orang_terlibat integer, wanita_orang_terlibat integer, remaja_orang_terlibat integer, lansia_orang_terlibat integer, disabilitas_orang_terlibat integer)');
         $db->statement('create table coast_blue_carbon_rehabilitasi (id integer primary key, form_id text, tanggal_rehabilitasi text, ekosistem text, status_lahan text, luas_area_direhabilitasi real, pelaksana_rehabilitasi text, kolaborator text, jumlah_bibit integer, survival_rate real, geometry text)');
@@ -602,9 +602,9 @@ class CoastApiTest extends TenantTestCase
         ]);
 
         $db->table('coast_blue_carbons')->insert([
-            ['form_id' => 'F-2026', 'luas_area_dikonservasi' => 7.0, 'luas_area_direhabilitasi' => 1.5, 'nilai_stok_karbon' => 120.0],
-            ['form_id' => 'F-2025', 'luas_area_dikonservasi' => 0.0, 'luas_area_direhabilitasi' => 0.0, 'nilai_stok_karbon' => 80.0],
-            ['form_id' => 'F-LAIN', 'luas_area_dikonservasi' => 3.0, 'luas_area_direhabilitasi' => 0.5, 'nilai_stok_karbon' => 40.0],
+            ['form_id' => 'F-2026', 'kawasan_konservasi_id' => 1, 'luas_area_dikonservasi' => 0.0, 'luas_area_direhabilitasi' => 1.5, 'nilai_stok_karbon' => 120.0],
+            ['form_id' => 'F-2025', 'kawasan_konservasi_id' => 2, 'luas_area_dikonservasi' => 0.0, 'luas_area_direhabilitasi' => 0.0, 'nilai_stok_karbon' => 80.0],
+            ['form_id' => 'F-LAIN', 'kawasan_konservasi_id' => 1, 'luas_area_dikonservasi' => 0.0, 'luas_area_direhabilitasi' => 0.5, 'nilai_stok_karbon' => 40.0],
         ]);
 
         // Perikanan Tangkap is split across two commodities so the second

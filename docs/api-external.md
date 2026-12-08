@@ -275,6 +275,8 @@ berjalan) dan `lama` (tahun sebelumnya). Empat di antaranya punya `children`:
 | `orang_terlibat_total` | orang | kelima rincian yang sama | `false` |
 | `nilai_stok_karbon` | Mg C | — | — |
 
+> `luas_area_konservasi` dibaca dari `kawasan_konservasi.luas_area_dikonservasi` lewat `coast_blue_carbons.kawasan_konservasi_id`, dan tiap kawasan dihitung satu kali per tahun walau dirujuk banyak form.
+
 `nilai_stok_karbon` bersatuan **Mg C** (megagram karbon; 1 Mg C = 1 ton karbon). Nama
 kolom di hulu hanya "nilai" dan tidak menyatakan satuan apa pun, jadi angka ini
 **bukan** rupiah meski namanya terbaca begitu.
