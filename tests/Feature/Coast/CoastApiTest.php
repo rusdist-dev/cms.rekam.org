@@ -628,6 +628,7 @@ class CoastApiTest extends TenantTestCase
 
         $db->table('coast_blue_carbon_rehabilitasi')->insert([
             ['form_id' => 'F-2026', 'tanggal_rehabilitasi' => '2026-04-02', 'ekosistem' => 'Mangrove', 'status_lahan' => 'Pribadi', 'luas_area_direhabilitasi' => 1.5, 'pelaksana_rehabilitasi' => 'Kelompok', 'kolaborator' => 'REKAM', 'jumlah_bibit' => 6000, 'survival_rate' => 88.5, 'geometry' => '[[0,0]]'],
+            ['form_id' => 'F-LAIN', 'tanggal_rehabilitasi' => '2026-05-01', 'ekosistem' => 'Mangrove', 'status_lahan' => 'Pribadi', 'luas_area_direhabilitasi' => 0.5, 'pelaksana_rehabilitasi' => 'Kelompok', 'kolaborator' => null, 'jumlah_bibit' => 500, 'survival_rate' => 80.0, 'geometry' => '[[0,0]]'],
             ['form_id' => 'F-2024', 'tanggal_rehabilitasi' => '2024-05-05', 'ekosistem' => 'Mangrove', 'status_lahan' => 'Negara', 'luas_area_direhabilitasi' => 2.0, 'pelaksana_rehabilitasi' => 'Dinas', 'kolaborator' => null, 'jumlah_bibit' => 1000, 'survival_rate' => 70.0, 'geometry' => '[[0,0]]'],
         ]);
 

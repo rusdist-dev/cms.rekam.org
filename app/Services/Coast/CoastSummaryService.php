@@ -238,6 +238,7 @@ class CoastSummaryService
             $this->totals($this->scoped('coast_ecosystem', 'e', $desaKode), $this->ecosystemMetrics(), $recent, $previous),
             $this->totals($this->scoped('coast_blue_carbons', 'b', $desaKode), $this->blueCarbonMetrics(), $recent, $previous),
             ['luas_area_konservasi' => $this->conservationArea($desaKode, $recent, $previous)],
+            $this->totals($this->scoped('coast_blue_carbon_rehabilitasi', 'r', $desaKode), $this->rehabilitationMetrics(), $recent, $previous),
             $this->totals($this->scoped('coast_ekonomi', 'e', $desaKode), $this->economyMetrics(), $recent, $previous),
             $this->totals($this->scoped('coast_kelompok', 'k', $desaKode), $this->communityMetrics(), $recent, $previous),
         );
@@ -497,11 +498,23 @@ class CoastSummaryService
         return ['baru' => $area($recent), 'lama' => $area($previous)];
     }
 
+    /**
+     * Rehabilitated area, summed from the rehabilitation records themselves
+     * (`coast_blue_carbon_rehabilitasi`) rather than from the per-form total
+     * on `coast_blue_carbons`. Windowed by the form's survey date, like every
+     * other metric.
+     *
+     * @return array<string, array{0: string, 1: array}>
+     */
+    private function rehabilitationMetrics(): array
+    {
+        return ['luas_area_direhabilitasi' => ['r.luas_area_direhabilitasi', []]];
+    }
+
     /** @return array<string, array{0: string, 1: array}> */
     private function blueCarbonMetrics(): array
     {
         return [
-            'luas_area_direhabilitasi' => ['b.luas_area_direhabilitasi', []],
             'nilai_stok_karbon' => ['b.nilai_stok_karbon', []],
         ];
     }
